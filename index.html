@@ -25,6 +25,74 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:ital,wght@0,300;0,400;0,500;0,600;0,700;0,800;0,900;1,400;1,600;1,700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="css/style.css?v=9">
+  <style>
+    .holiday-hours-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 10000;
+      display: grid;
+      place-items: center;
+      padding: 24px;
+      background: rgba(13, 13, 13, 0.72);
+    }
+    .holiday-hours-backdrop[hidden] { display: none; }
+    .holiday-hours-dialog {
+      position: relative;
+      width: min(100%, 480px);
+      padding: 40px 32px;
+      border-top: 5px solid var(--brand);
+      border-radius: 12px;
+      background: #fff;
+      box-shadow: 0 24px 64px rgba(0, 0, 0, 0.28), 0 8px 24px rgba(235, 104, 35, 0.12);
+      text-align: center;
+    }
+    .holiday-hours-dialog h2 {
+      margin: 0 36px 12px;
+      color: var(--dark);
+      font-size: clamp(24px, 5vw, 32px);
+      font-weight: 800;
+      letter-spacing: -0.03em;
+    }
+    .holiday-hours-dialog p {
+      color: #4b5563;
+      font-size: 16px;
+      line-height: 1.6;
+    }
+    .holiday-hours-list {
+      margin: 0 auto 20px;
+      padding-left: 1.25rem;
+      color: #4b5563;
+      font-size: 16px;
+      line-height: 1.6;
+      text-align: left;
+    }
+    .holiday-hours-list li + li { margin-top: 8px; }
+    .holiday-hours-signoff { color: var(--dark) !important; font-weight: 600; }
+    .holiday-hours-close {
+      position: absolute;
+      top: 12px;
+      right: 12px;
+      display: grid;
+      width: 40px;
+      height: 40px;
+      place-items: center;
+      border: 0;
+      border-radius: 50%;
+      background: transparent;
+      color: #333;
+      cursor: pointer;
+      font: inherit;
+      font-size: 28px;
+      line-height: 1;
+      transition: background-color 0.2s, color 0.2s, transform 0.2s;
+    }
+    .holiday-hours-close:hover { background: #f3f4f6; color: var(--brand); }
+    .holiday-hours-close:active { transform: scale(0.94); }
+    .holiday-hours-close:focus-visible { outline: 2px solid var(--brand); outline-offset: 2px; }
+    @media (max-width: 480px) {
+      .holiday-hours-dialog { padding: 36px 24px 28px; }
+    }
+  </style>
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css" media="print" onload="this.media='all'">
   <noscript><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css"></noscript>
   <script type="application/ld+json">
@@ -523,7 +591,60 @@
     </div>
   </footer>
 
+  <div class="holiday-hours-backdrop" id="holiday-hours-popup" hidden>
+    <section class="holiday-hours-dialog" role="dialog" aria-modal="true" aria-labelledby="holiday-hours-title" aria-describedby="holiday-hours-description">
+      <button class="holiday-hours-close" id="holiday-hours-close" type="button" aria-label="Close Christmas opening hours notice">&times;</button>
+      <h2 id="holiday-hours-title">Christmas opening hours</h2>
+      <div id="holiday-hours-description">
+        <ul class="holiday-hours-list">
+          <li>21 to 23 December: reduced team, closing at 5pm on Wednesday 23rd December</li>
+          <li>24th December to 3 January: closed</li>
+          <li>Monday 4 January 2027: back to normal hours</li>
+        </ul>
+        <p class="holiday-hours-signoff">Merry Christmas and a Happy New Year from everyone at Vital Synergy.</p>
+      </div>
+    </section>
+  </div>
+
   <script src="js/main.js" defer></script>
+  <script>
+    (function () {
+      const popup = document.getElementById('holiday-hours-popup');
+      const closeButton = document.getElementById('holiday-hours-close');
+      const expiry = Date.parse('2027-01-04T07:00:00+00:00');
+
+      function closePopup() {
+        popup.hidden = true;
+      }
+
+      function closeAtExpiry() {
+        const remaining = expiry - Date.now();
+        if (remaining <= 0) {
+          closePopup();
+          return;
+        }
+        window.setTimeout(closeAtExpiry, Math.min(remaining, 2147483647));
+      }
+
+      if (Date.now() >= expiry) return;
+
+      popup.hidden = false;
+      closeButton.focus();
+      closeButton.addEventListener('click', closePopup);
+      popup.addEventListener('click', event => {
+        if (event.target === popup) closePopup();
+      });
+      popup.addEventListener('keydown', event => {
+        if (event.key === 'Escape') {
+          closePopup();
+        } else if (event.key === 'Tab') {
+          event.preventDefault();
+          closeButton.focus();
+        }
+      });
+      closeAtExpiry();
+    }());
+  </script>
   <script>
     window.formspree = window.formspree || function () { (formspree.q = formspree.q || []).push(arguments); };
     formspree('initForm', { formElement: '#cf-form', formId: 'mdargajo' });
